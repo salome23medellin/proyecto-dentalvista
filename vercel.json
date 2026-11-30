@@ -1,6 +1,6 @@
 {
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "https://TU-BACKEND.vercel.app/api/$1" },
+    { "source": "/api/(.*)", "destination": "https://proyecto-dentalvista-two.vercel.app/api/$1" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
