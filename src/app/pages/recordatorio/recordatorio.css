@@ -1,0 +1,118 @@
+:host {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  min-height: calc(100vh - 80px);
+}
+
+/* Formas decorativas de fondo */
+:host::before,
+:host::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(22, 147, 140, 0.1), rgba(22, 147, 140, 0));
+  pointer-events: none;
+}
+
+:host::before {
+  width: 320px;
+  height: 320px;
+  left: -120px;
+  top: 160px;
+}
+
+:host::after {
+  width: 380px;
+  height: 380px;
+  right: -140px;
+  bottom: 40px;
+}
+
+.escena {
+  position: relative;
+  z-index: 1;
+  max-width: 720px;
+}
+
+.etiqueta {
+  margin: 0;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  color: var(--dv-muted);
+}
+
+.tarjeta {
+  width: min(100%, 620px);
+  justify-self: center;
+  padding: 26px;
+}
+
+.tarjeta .dv-card-title {
+  font-size: 1.5rem;
+}
+
+.fecha {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 18px;
+  padding: 14px 18px;
+  border-radius: 10px;
+  background: var(--dv-teal-soft);
+  color: var(--dv-teal-dark);
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.bloque {
+  display: flex;
+  gap: 14px;
+  padding: 14px 0;
+}
+
+.bloque + .bloque {
+  border-top: 1px solid var(--dv-border);
+}
+
+h3 {
+  margin: 0 0 4px;
+  font-size: 1rem;
+}
+
+.bloque p {
+  margin: 0;
+  color: var(--dv-muted);
+}
+
+ul {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--dv-muted);
+}
+
+li::marker {
+  color: var(--dv-teal);
+}
+
+.tarjeta .dv-btn {
+  margin-top: 16px;
+}
+
+.estado {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--dv-muted);
+}
+
+.estado--error {
+  color: var(--dv-danger);
+}
+
+.nota {
+  width: min(100%, 680px);
+  justify-self: center;
+  background: rgba(255, 255, 255, 0.6);
+}

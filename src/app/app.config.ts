@@ -1,11 +1,16 @@
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
 
 import { routes } from './app.routes';
+import { authInterceptor } from './services/auth.interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideRouter(routes)
-  ]
+    // withComponentInputBinding: los query params (p. ej. ?pieza=36) llegan como input() al componente.
+    provideRouter(routes, withComponentInputBinding()),
+    // Las llamadas a /api llevan el token JWT (ver auth.interceptor.ts).
+    provideHttpClient(withInterceptors([authInterceptor])),
+  ],
 };

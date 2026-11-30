@@ -1,0 +1,67 @@
+<section class="dv-card panel" aria-labelledby="envio-title">
+  <h2 class="dv-card-title" id="envio-title">
+    <span class="dv-badge"><app-icon name="send" /></span>
+    Acceso y recordatorio del paciente
+  </h2>
+
+  @if (tratamiento.paciente(); as p) {
+    <p class="sub">
+      <strong>{{ p.codigo }}</strong> · {{ p.nombre }}
+    </p>
+  }
+
+  <!-- PIN -->
+  <div class="bloque">
+    <h3>
+      PIN de acceso
+      @if (tratamiento.acceso()?.tienePin) {
+        <span class="chip chip--ok"><app-icon name="check" [size]="14" [stroke]="3" /> asignado</span>
+      } @else {
+        <span class="chip">sin PIN</span>
+      }
+    </h3>
+    <form class="fila" [formGroup]="formPin" (ngSubmit)="asignarPin()" novalidate>
+      <label class="dv-sr-only" for="nuevo-pin">Nuevo PIN</label>
+      <input
+        id="nuevo-pin"
+        type="password"
+        inputmode="numeric"
+        maxlength="6"
+        placeholder="4 a 6 dígitos"
+        autocomplete="new-password"
+        formControlName="pin"
+        [attr.aria-invalid]="formPin.controls.pin.invalid && formPin.controls.pin.touched"
+      />
+      <button type="submit" class="dv-btn dv-btn--outline mini" [disabled]="guardandoPin()">
+        {{ tratamiento.acceso()?.tienePin ? 'Cambiar PIN' : 'Asignar PIN' }}
+      </button>
+    </form>
+    @if (formPin.controls.pin.invalid && formPin.controls.pin.touched) {
+      <p class="error">El PIN debe tener de 4 a 6 dígitos.</p>
+    }
+  </div>
+
+  <!-- Recordatorio -->
+  <div class="bloque">
+    <h3>Enviar recordatorio</h3>
+    @if (enlace(); as url) {
+      <p class="vista-previa" aria-label="Vista previa del mensaje">{{ mensaje() }}</p>
+      <div class="acciones">
+        <a class="dv-btn dv-btn--primary mini" [href]="enlaceWhatsApp()" target="_blank" rel="noopener">
+          <app-icon name="send" [size]="18" /> Enviar por WhatsApp
+        </a>
+        <button type="button" class="dv-btn dv-btn--outline mini" (click)="copiar()">Copiar mensaje</button>
+        <a class="dv-btn dv-btn--outline mini" [href]="url" target="_blank" rel="noopener">Ver como paciente</a>
+      </div>
+    } @else {
+      <p class="sub">Preparando enlace…</p>
+    }
+  </div>
+
+  @if (aviso(); as a) {
+    <p class="aviso" role="status">{{ a }}</p>
+  }
+  @if (error(); as e) {
+    <p class="error" role="alert">{{ e }}</p>
+  }
+</section>

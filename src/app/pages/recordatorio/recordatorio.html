@@ -1,0 +1,74 @@
+<app-header
+  titulo="Prototipo - recordatorio y continuidad entre citas"
+  [codigo]="datos()?.codigo ?? null"
+  [detalle]="datos() ? 'Tratamiento: ' + datos()!.tratamiento : null"
+/>
+
+<main class="dv-page escena">
+  <p class="etiqueta"><strong>Notificación informativa</strong> · DATOS FICTICIOS</p>
+
+  @if (cargando()) {
+    <p class="dv-card tarjeta estado" role="status">Cargando recordatorio…</p>
+  } @else if (error(); as e) {
+    <p class="dv-card tarjeta estado estado--error" role="alert">
+      <app-icon name="info" />
+      {{ e }}
+    </p>
+  } @else {
+    <article class="dv-card tarjeta" aria-labelledby="cita-title">
+      <h2 class="dv-card-title" id="cita-title">
+        <span class="dv-badge"><app-icon name="calendar" /></span>
+        Próxima cita dental
+      </h2>
+
+      <p class="fecha">
+        <app-icon name="calendar" [size]="22" />
+        {{ fechaCita() }}
+      </p>
+
+      <div class="bloque">
+        <span class="dv-badge"><app-icon name="file-text" /></span>
+        <div>
+          <h3>Siguiente paso registrado:</h3>
+          <p>
+            @if (datos()?.proximaCita; as cita) {
+              {{ cita.descripcion }} y actualización del plan.
+            } @else {
+              Tu dentista te indicará el siguiente paso.
+            }
+          </p>
+        </div>
+      </div>
+
+      <div class="bloque">
+        <span class="dv-badge"><app-icon name="check" /></span>
+        <div>
+          <h3>Antes de acudir:</h3>
+          <ul>
+            @for (item of datos()?.antesDeAcudir ?? []; track item) {
+              <li>{{ item }}</li>
+            }
+          </ul>
+        </div>
+      </div>
+
+      <a
+        class="dv-btn dv-btn--primary"
+        [routerLink]="destinoProgreso().ruta"
+        [queryParams]="destinoProgreso().query"
+      >
+        <app-icon name="chart" [size]="24" [stroke]="2.4" />
+        Ver mi progreso
+        <app-icon class="dv-btn-end" name="arrow-right" [size]="22" />
+      </a>
+    </article>
+  }
+
+  <p class="dv-note nota">
+    <app-icon name="info" />
+    <span>
+      El recordatorio evita incluir diagnósticos sensibles en la vista previa del mensaje; el
+      detalle se consulta después de autenticarse.
+    </span>
+  </p>
+</main>

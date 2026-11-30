@@ -1,0 +1,122 @@
+<app-header
+  titulo="Prototipo - vista del paciente: Mi tratamiento"
+  detalle="Vista informativa revisada por el dentista"
+/>
+
+<main class="dv-page">
+  <!-- Avance -->
+  <section class="dv-card" aria-labelledby="avance-title">
+    <h2 class="dv-card-title" id="avance-title">
+      <span class="dv-badge"><app-icon name="chart" /></span>
+      Avance del plan
+    </h2>
+    <div class="avance">
+      <div
+        class="barra"
+        role="progressbar"
+        aria-labelledby="avance-title"
+        [attr.aria-valuenow]="tratamiento.pasosCompletados()"
+        aria-valuemin="0"
+        [attr.aria-valuemax]="tratamiento.pasosTotales()"
+        [attr.aria-valuetext]="tratamiento.pasosCompletados() + ' de ' + tratamiento.pasosTotales() + ' pasos'"
+      >
+        <span [style.width.%]="tratamiento.porcentajeAvance()"></span>
+      </div>
+      <p>
+        <strong>{{ tratamiento.pasosCompletados() }}</strong> de
+        <strong>{{ tratamiento.pasosTotales() }}</strong> pasos
+      </p>
+    </div>
+  </section>
+
+  <div class="grid">
+    <!-- Historial -->
+    <section class="dv-card" aria-labelledby="hist-title">
+      <h2 class="dv-card-title" id="hist-title">
+        <span class="dv-badge"><app-icon name="history" /></span>
+        Historial visual
+      </h2>
+
+      <ol class="timeline">
+        @for (evo of tratamiento.historialPaciente(); track evo.id) {
+          <li>
+            <time [attr.datetime]="evo.fecha">{{ fechaCorta(evo.fecha) }}</time>
+            <span class="punto" aria-hidden="true"></span>
+            <div class="evento">
+              <span class="dv-badge">
+                <app-icon [name]="evo.pieza ? 'tooth' : 'file-text'" />
+              </span>
+              <div class="texto">
+                <strong>{{ evo.pieza ? 'Pieza ' + evo.pieza : evo.procedimiento }}</strong>
+                <span>{{ evo.resumen }}</span>
+                @if (evo.notaPaciente) {
+                  <small>{{ evo.notaPaciente }}</small>
+                }
+              </div>
+              @if (evo.foto) {
+                <img class="foto" [src]="evo.foto" alt="Fotografía autorizada por el paciente" />
+              }
+              @if (evo.estado === 'atendido') {
+                <span class="estado" title="Atendido">
+                  <app-icon name="check" [size]="18" [stroke]="2.6" />
+                  <span class="dv-sr-only">Atendido</span>
+                </span>
+              } @else {
+                <span class="estado" title="En proceso">
+                  <span class="dv-status dv-status--en-proceso"></span>
+                  <span class="dv-sr-only">En proceso</span>
+                </span>
+              }
+            </div>
+          </li>
+        } @empty {
+          <li class="vacio">Aún no hay registros aprobados por tu dentista.</li>
+        }
+      </ol>
+    </section>
+
+    <div class="lateral">
+      <!-- Lo que sigue -->
+      <section class="dv-card" aria-labelledby="sigue-title">
+        <h2 class="dv-card-title" id="sigue-title">
+          <span class="dv-badge"><app-icon name="calendar" /></span>
+          Lo que sigue
+        </h2>
+        @if (tratamiento.proximaCita(); as cita) {
+          <div class="sigue">
+            <span class="dv-badge"><app-icon name="tooth" /></span>
+            <div>
+              <strong>{{ cita.pieza ? 'Pieza ' + cita.pieza : 'Siguiente cita' }}</strong>
+              <span>{{ cita.descripcion }}</span>
+              <span class="fecha">
+                <app-icon name="calendar" [size]="16" />
+                {{ fechaNumerica(cita.fecha) }} · {{ cita.hora }}
+              </span>
+            </div>
+          </div>
+        } @else {
+          <p class="dv-muted">Tu dentista aún no ha registrado la siguiente cita.</p>
+        }
+      </section>
+
+      <!-- Recomendaciones -->
+      <section class="dv-card" aria-labelledby="rec-title">
+        <h2 class="dv-card-title" id="rec-title">
+          <span class="dv-badge"><app-icon name="file-text" /></span>
+          Recomendaciones
+        </h2>
+        <ul class="recs">
+          @for (r of tratamiento.recomendaciones(); track r) {
+            <li>{{ r }}</li>
+          }
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  <p class="dv-note">
+    <app-icon name="info" />
+    La pantalla no emite diagnóstico ni modifica el plan: comunica el estado registrado y aprobado
+    por el profesional.
+  </p>
+</main>

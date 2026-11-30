@@ -1,0 +1,151 @@
+<app-header titulo="Prototipo - registrar evolución de una cita" />
+
+<main class="dv-page">
+  <form class="grid" [formGroup]="form" (ngSubmit)="aprobar()" novalidate>
+    <!-- Formulario -->
+    <section class="dv-card" aria-labelledby="form-title">
+      <div class="dv-card-title">
+        <span class="dv-badge"><app-icon name="file-text" /></span>
+        <div>
+          <h2 id="form-title">Registrar evolución de una cita</h2>
+          <p class="dv-muted sub">Formulario de baja fidelidad · DATOS FICTICIOS</p>
+        </div>
+      </div>
+
+      <div class="fila">
+        <label for="pieza"><span class="dv-badge dv-badge--sm"><app-icon name="tooth" [size]="18" /></span>Pieza dental</label>
+        <div>
+          <input id="pieza" type="number" min="11" max="48" formControlName="pieza" [attr.aria-invalid]="invalido('pieza')" aria-describedby="pieza-err" />
+          @if (invalido('pieza')) {
+            <p class="error" id="pieza-err">Escribe una pieza válida en notación FDI (11–18, 21–28, 31–38, 41–48).</p>
+          }
+        </div>
+      </div>
+
+      <div class="fila">
+        <label for="procedimiento"><span class="dv-badge dv-badge--sm"><app-icon name="clipboard" [size]="18" /></span>Procedimiento</label>
+        <select id="procedimiento" formControlName="procedimiento">
+          @for (p of tratamiento.procedimientos; track p) {
+            <option [value]="p">{{ p }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="fila">
+        <label for="estado"><span class="dv-badge dv-badge--sm"><app-icon name="check-circle" [size]="18" /></span>Estado</label>
+        <select id="estado" formControlName="estado">
+          @for (e of estados; track e[0]) {
+            <option [value]="e[0]">{{ e[1] }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="fila">
+        <label for="fecha"><span class="dv-badge dv-badge--sm"><app-icon name="calendar" [size]="18" /></span>Fecha</label>
+        <input id="fecha" type="date" formControlName="fecha" [attr.aria-invalid]="invalido('fecha')" />
+      </div>
+
+      <div class="fila">
+        <label for="siguientePaso"><span class="dv-badge dv-badge--sm"><app-icon name="arrow-circle" [size]="18" /></span>Siguiente paso</label>
+        <select id="siguientePaso" formControlName="siguientePaso">
+          @for (p of tratamiento.siguientesPasos; track p) {
+            <option [value]="p">{{ p }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="fila">
+        <label for="siguienteFecha"><span class="dv-badge dv-badge--sm"><app-icon name="clock" [size]="18" /></span>Siguiente cita</label>
+        <div class="doble">
+          <input id="siguienteFecha" type="date" formControlName="siguienteFecha" aria-label="Fecha de la siguiente cita" [attr.aria-invalid]="invalido('siguienteFecha')" />
+          <input type="time" formControlName="siguienteHora" aria-label="Hora de la siguiente cita" [attr.aria-invalid]="invalido('siguienteHora')" />
+        </div>
+      </div>
+
+      <div class="fila">
+        <label for="nota"><span class="dv-badge dv-badge--sm"><app-icon name="file-text" [size]="18" /></span>Nota visible para el paciente</label>
+        <div>
+          <textarea id="nota" rows="3" formControlName="notaPaciente" maxlength="300"></textarea>
+          <p class="contador dv-muted">{{ form.controls.notaPaciente.value.length }}/300</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Fotografía y acciones -->
+    <aside class="lateral">
+      <section class="dv-card" aria-labelledby="foto-title">
+        <h2 class="dv-card-title" id="foto-title">
+          <span class="dv-badge"><app-icon name="camera" /></span>
+          Fotografía
+        </h2>
+
+        @if (foto(); as src) {
+          <div class="preview">
+            <img [src]="src" alt="Fotografía clínica seleccionada" />
+            <button type="button" class="quitar" (click)="quitarFoto()">Quitar</button>
+          </div>
+        } @else {
+          <label class="drop">
+            <input type="file" accept="image/*" class="dv-sr-only" (change)="seleccionarFoto($event)" />
+            <app-icon name="camera" [size]="40" [stroke]="1.6" />
+            <span>Imagen autorizada</span>
+            <small>Haz clic para seleccionar</small>
+          </label>
+        }
+
+        <label class="consent">
+          <input type="checkbox" formControlName="consentimientoFoto" />
+          <app-icon name="shield" [size]="20" />
+          <span>
+            Consentimiento registrado:
+            <strong>{{ form.controls.consentimientoFoto.value ? 'Sí' : 'No' }}</strong>
+          </span>
+        </label>
+        @if (foto() && !form.controls.consentimientoFoto.value) {
+          <p class="aviso">Sin consentimiento la fotografía no se mostrará al paciente.</p>
+        }
+      </section>
+
+      <button type="button" class="dv-btn dv-btn--outline" (click)="guardarBorrador()" [disabled]="enviando()">
+        <app-icon name="save" [size]="24" [stroke]="1.8" />
+        Guardar borrador
+      </button>
+
+      <button type="submit" class="dv-btn dv-btn--primary" [disabled]="enviando()">
+        <app-icon name="send" [size]="24" [stroke]="1.8" />
+        {{ enviando() ? 'Enviando…' : 'Aprobar para paciente' }}
+      </button>
+
+      @if (mensaje(); as m) {
+        <p
+          class="mensaje"
+          [class.mensaje--ok]="m.tipo === 'ok'"
+          [class.mensaje--error]="m.tipo === 'error'"
+          [attr.role]="m.tipo === 'error' ? 'alert' : 'status'"
+        >
+          <app-icon [name]="m.tipo === 'ok' ? 'check-circle' : m.tipo === 'error' ? 'info' : 'save'" />
+          <span>
+            {{ m.texto }}
+            @if (m.tipo === 'ok') {
+              <a routerLink="/paciente">Ver vista del paciente</a> ·
+              <a routerLink="/dentista">Volver al odontograma</a>
+            }
+          </span>
+        </p>
+      }
+    </aside>
+  </form>
+
+  <!-- Tras aprobar: enviar al paciente el recordatorio con el enlace nuevo -->
+  @if (mensaje()?.tipo === 'ok') {
+    <app-envio-recordatorio />
+  }
+
+  <p class="dv-note">
+    <app-icon name="info" />
+    <span>
+      <strong>Principio de diseño:</strong> el profesional conserva el control de la información
+      clínica que se publica en la vista del paciente.
+    </span>
+  </p>
+</main>

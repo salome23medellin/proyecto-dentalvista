@@ -1,0 +1,127 @@
+<app-header titulo="Prototipo - vista del dentista" />
+
+<main class="dv-page">
+  <div class="top">
+    <!-- Odontograma -->
+    <section class="dv-card" aria-labelledby="odo-title">
+      <h2 class="dv-card-title" id="odo-title">
+        <span class="dv-badge"><app-icon name="tooth" /></span>
+        Odontograma de seguimiento
+      </h2>
+
+      <div class="odontograma">
+        @for (arcada of arcadas; track arcada.nombre) {
+          <div class="arcada" role="group" [attr.aria-label]="arcada.nombre">
+            @for (cuadrante of arcada.cuadrantes; track $index) {
+              <div class="cuadrante">
+                @for (pieza of cuadrante; track pieza) {
+                  <a
+                    [class]="'pieza pieza--' + estado(pieza)"
+                    routerLink="/registrar-evolucion"
+                    [queryParams]="{ pieza }"
+                    [attr.aria-label]="etiqueta(pieza)"
+                    [title]="etiqueta(pieza)"
+                  >
+                    <span class="num">{{ pieza }}</span>
+                    <span class="caja">
+                      @switch (estado(pieza)) {
+                        @case ('atendido') {
+                          <app-icon name="check" [size]="22" [stroke]="2.6" />
+                        }
+                        @case ('en-proceso') {
+                          <span class="dv-status dv-status--en-proceso"></span>
+                        }
+                        @default {
+                          <app-icon name="tooth" [size]="20" [stroke]="1.5" />
+                        }
+                      }
+                    </span>
+                  </a>
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="leyenda">
+        <strong>Leyenda:</strong>
+        <ul>
+          <li>
+            <span class="dv-status dv-status--atendido"><app-icon name="check" [size]="13" [stroke]="3" /></span>
+            atendido
+          </li>
+          <li><span class="dv-status dv-status--en-proceso"></span> en proceso</li>
+          <li><app-icon name="tooth" [size]="18" [stroke]="1.5" class="dv-muted" /> pendiente</li>
+        </ul>
+        <p>La información clínica se presenta con texto y símbolo; no depende solo del color.</p>
+      </div>
+    </section>
+
+    <!-- Columna lateral -->
+    <aside class="lateral">
+      <section class="dv-card info" aria-labelledby="ultima-title">
+        <h2 class="dv-card-title" id="ultima-title">
+          <span class="dv-badge"><app-icon name="calendar" /></span>
+          Última cita
+        </h2>
+        @if (tratamiento.ultimaCita(); as cita) {
+          <p class="dato">
+            <app-icon name="calendar" [size]="18" />
+            <strong>{{ fechaNumerica(cita.fecha) }}</strong>
+          </p>
+          <p class="sub">
+            {{ cita.pieza ? 'Pieza ' + cita.pieza + ' · ' : '' }}{{ cita.procedimiento.toLowerCase() }}
+          </p>
+        } @else {
+          <p class="sub">Sin citas registradas.</p>
+        }
+      </section>
+
+      <section class="dv-card info" aria-labelledby="paso-title">
+        <h2 class="dv-card-title" id="paso-title">
+          <span class="dv-badge"><app-icon name="clock" /></span>
+          Próximo paso
+        </h2>
+        @if (tratamiento.proximaCita(); as paso) {
+          <p class="dato">
+            <app-icon name="calendar" [size]="18" />
+            <strong>{{ paso.descripcion }}</strong>
+          </p>
+          <p class="sub">{{ fechaNumerica(paso.fecha) }} · {{ paso.hora }}</p>
+        } @else {
+          <p class="sub">Sin próximo paso registrado.</p>
+        }
+      </section>
+
+      <a class="dv-btn dv-btn--primary" routerLink="/registrar-evolucion">
+        <app-icon name="file-plus" [size]="26" [stroke]="1.8" />
+        Registrar evolución
+        <app-icon class="dv-btn-end" name="arrow-right" [size]="22" />
+      </a>
+    </aside>
+  </div>
+
+  <!-- PIN del paciente y envío del recordatorio (Figura 4) -->
+  <app-envio-recordatorio />
+
+  <!-- Resumen -->
+  <section class="dv-card" aria-labelledby="resumen-title">
+    <h2 class="dv-card-title" id="resumen-title">
+      <span class="dv-badge"><app-icon name="file-text" /></span>
+      Resumen para el profesional
+    </h2>
+    <ul class="resumen">
+      @for (item of resumen; track item.texto) {
+        <li>
+          <span class="dv-badge dv-badge--sm"><app-icon [name]="item.icono" [size]="18" /></span>
+          {{ item.texto }}
+        </li>
+      }
+    </ul>
+    <p class="objetivo">
+      Objetivo del prototipo: comprobar si el registro puede actualizarse con rapidez y si la vista es
+      clara antes de construir software.
+    </p>
+  </section>
+</main>

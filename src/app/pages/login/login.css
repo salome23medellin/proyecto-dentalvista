@@ -1,0 +1,136 @@
+.escena {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 24px 16px;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(22, 147, 140, 0.12), transparent 40%),
+    radial-gradient(circle at 85% 85%, rgba(29, 78, 114, 0.12), transparent 40%),
+    var(--dv-bg);
+}
+
+.tarjeta {
+  width: min(100%, 420px);
+  display: grid;
+  gap: 6px;
+  padding: 30px;
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.logo {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: linear-gradient(120deg, var(--dv-navy), var(--dv-navy-2));
+  color: #fff;
+  flex: none;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.marca p {
+  margin: 2px 0 0;
+  font-size: 0.88rem;
+}
+
+label {
+  margin-top: 8px;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid #d3dee6;
+  border-radius: 8px;
+}
+
+input:focus {
+  outline: none;
+  border-color: var(--dv-teal);
+  box-shadow: 0 0 0 3px var(--dv-teal-soft);
+}
+
+[aria-invalid='true'] {
+  border-color: var(--dv-danger);
+}
+
+.error {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--dv-danger);
+}
+
+.alerta {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fdecea;
+  color: var(--dv-danger);
+  font-size: 0.88rem;
+}
+
+.formulario {
+  display: grid;
+  gap: 6px;
+}
+
+.formulario .dv-btn {
+  margin-top: 16px;
+}
+
+.pestanas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 6px;
+  border-radius: 10px;
+  background: var(--dv-surface-2);
+}
+
+.pestanas button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--dv-muted);
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pestanas button.activa {
+  background: var(--dv-surface);
+  color: var(--dv-teal-dark);
+  box-shadow: 0 1px 4px rgba(18, 52, 86, 0.12);
+}
+
+.pin {
+  letter-spacing: 0.5em;
+  font-size: 1.2rem;
+}
+
+.ayuda {
+  margin: 2px 0 0;
+  font-size: 0.8rem;
+  color: var(--dv-muted);
+}
+

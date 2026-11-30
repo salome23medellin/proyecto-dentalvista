@@ -1,0 +1,26 @@
+<header class="hdr">
+  <div class="hdr-inner">
+    <div class="brand">
+      <span class="logo"><app-icon name="tooth" [size]="30" [stroke]="1.8" /></span>
+      <h1>{{ titulo() }}</h1>
+    </div>
+
+    <div class="meta">
+      <div class="meta-item">
+        <span class="meta-ico"><app-icon name="user" [size]="18" /></span>
+        <div>
+          <strong>{{ codigo() ?? paciente()?.codigo ?? '—' }}</strong>
+          <small>Paciente</small>
+        </div>
+      </div>
+      <span class="sep" aria-hidden="true"></span>
+      <div class="meta-item">
+        <span class="meta-ico"><app-icon name="tooth" [size]="18" /></span>
+        <div>
+          <strong>{{ detalle() ?? 'Tratamiento: ' + (paciente()?.tratamiento ?? '—') }}</strong>
+          <small>DATOS FICTICIOS</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
