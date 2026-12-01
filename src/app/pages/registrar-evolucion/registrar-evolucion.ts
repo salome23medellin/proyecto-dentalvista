@@ -27,7 +27,13 @@ function piezaFdi(control: AbstractControl<number | null>): ValidationErrors | n
   return v === null || PIEZAS_VALIDAS.has(Number(v)) ? null : { piezaFdi: true };
 }
 
-type Mensaje = { tipo: 'ok' | 'borrador' | 'error'; texto: string };
+/** Fecha local de hoy en formato `AAAA-MM-DD` (para `<input type="date">`). */
+function hoyIso(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+type Mensaje ={ tipo: 'ok' | 'borrador' | 'error'; texto: string };
 
 /** Figura 3 · Registro de evolución de una cita con aprobación profesional y fotografía autorizada. */
 @Component({
@@ -49,19 +55,17 @@ export class RegistrarEvolucion implements OnInit {
   protected readonly mensaje = signal<Mensaje | null>(null);
   protected readonly enviando = signal(false);
 
+  /** El formulario empieza vacío (solo la fecha de la cita toma el día de hoy). */
   protected readonly form = this.fb.group({
-    pieza: this.fb.control<number | null>(26, [Validators.required, piezaFdi]),
-    procedimiento: ['Restauración', Validators.required],
-    estado: this.fb.control<EstadoPieza>('atendido', Validators.required),
-    fecha: ['2026-09-12', Validators.required],
-    siguientePaso: ['Revisión de pieza 36', Validators.required],
-    siguienteFecha: ['2026-09-25', Validators.required],
-    siguienteHora: ['16:00', Validators.required],
-    notaPaciente: [
-      'Se terminó la restauración. En la siguiente cita se revisará la pieza 36.',
-      Validators.maxLength(300),
-    ],
-    consentimientoFoto: [true],
+    pieza: this.fb.control<number | null>(null, [Validators.required, piezaFdi]),
+    procedimiento: ['', Validators.required],
+    estado: this.fb.control<EstadoPieza | ''>('', Validators.required),
+    fecha: [hoyIso(), Validators.required],
+    siguientePaso: ['', Validators.required],
+    siguienteFecha: ['', Validators.required],
+    siguienteHora: ['', Validators.required],
+    notaPaciente: ['', Validators.maxLength(300)],
+    consentimientoFoto: [false],
   });
 
   ngOnInit(): void {
@@ -110,8 +114,12 @@ export class RegistrarEvolucion implements OnInit {
   protected async guardarBorrador(): Promise<void> {
     await this.ejecutar(async () => {
       const v = this.form.getRawValue();
+      // Un borrador puede estar incompleto: solo se envían los campos que ya tienen valor.
+      const llenos = Object.fromEntries(
+        Object.entries(v).filter(([, valor]) => valor !== '' && valor !== null),
+      ) as Partial<RegistroEvolucion>;
       await this.tratamiento.guardarBorrador({
-        ...v,
+        ...llenos,
         pieza: v.pieza === null ? undefined : Number(v.pieza),
         foto: this.foto(),
       });
@@ -148,6 +156,7 @@ export class RegistrarEvolucion implements OnInit {
 
   private registro(): RegistroEvolucion {
     const v = this.form.getRawValue();
-    return { ...v, pieza: Number(v.pieza), foto: this.foto() };
+    // `aprobar()` ya comprobó que el formulario es válido, así que `estado` no está vacío.
+    return { ...v, pieza: Number(v.pieza), estado: v.estado as EstadoPieza, foto: this.foto() };
   }
 }

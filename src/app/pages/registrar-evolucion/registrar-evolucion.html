@@ -23,7 +23,8 @@
 
       <div class="fila">
         <label for="procedimiento"><span class="dv-badge dv-badge--sm"><app-icon name="clipboard" [size]="18" /></span>Procedimiento</label>
-        <select id="procedimiento" formControlName="procedimiento">
+        <select id="procedimiento" formControlName="procedimiento" [attr.aria-invalid]="invalido('procedimiento')">
+          <option value="" disabled>Selecciona un procedimiento</option>
           @for (p of tratamiento.procedimientos; track p) {
             <option [value]="p">{{ p }}</option>
           }
@@ -32,7 +33,8 @@
 
       <div class="fila">
         <label for="estado"><span class="dv-badge dv-badge--sm"><app-icon name="check-circle" [size]="18" /></span>Estado</label>
-        <select id="estado" formControlName="estado">
+        <select id="estado" formControlName="estado" [attr.aria-invalid]="invalido('estado')">
+          <option value="" disabled>Selecciona el estado</option>
           @for (e of estados; track e[0]) {
             <option [value]="e[0]">{{ e[1] }}</option>
           }
@@ -46,7 +48,8 @@
 
       <div class="fila">
         <label for="siguientePaso"><span class="dv-badge dv-badge--sm"><app-icon name="arrow-circle" [size]="18" /></span>Siguiente paso</label>
-        <select id="siguientePaso" formControlName="siguientePaso">
+        <select id="siguientePaso" formControlName="siguientePaso" [attr.aria-invalid]="invalido('siguientePaso')">
+          <option value="" disabled>Selecciona el siguiente paso</option>
           @for (p of tratamiento.siguientesPasos; track p) {
             <option [value]="p">{{ p }}</option>
           }
@@ -64,7 +67,7 @@
       <div class="fila">
         <label for="nota"><span class="dv-badge dv-badge--sm"><app-icon name="file-text" [size]="18" /></span>Nota visible para el paciente</label>
         <div>
-          <textarea id="nota" rows="3" formControlName="notaPaciente" maxlength="300"></textarea>
+          <textarea id="nota" rows="3" formControlName="notaPaciente" maxlength="300" placeholder="Escribe una nota breve para el paciente (opcional)"></textarea>
           <p class="contador dv-muted">{{ form.controls.notaPaciente.value.length }}/300</p>
         </div>
       </div>

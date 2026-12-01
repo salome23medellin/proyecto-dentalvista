@@ -116,3 +116,16 @@ li::marker {
   justify-self: center;
   background: rgba(255, 255, 255, 0.6);
 }
+
+/* Sección sin contenido registrado */
+.vacio {
+  list-style: none;
+  margin-left: -18px;
+  font-style: italic;
+}
+
+/* Enlace público: invita a autenticarse en lugar de mostrar datos clínicos */
+.privado {
+  margin: 0 0 18px;
+  color: var(--dv-muted);
+}

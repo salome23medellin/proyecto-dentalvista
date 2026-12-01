@@ -210,3 +210,8 @@ time {
     display: none;
   }
 }
+
+.recs .vacio {
+  color: var(--dv-muted);
+  font-style: italic;
+}

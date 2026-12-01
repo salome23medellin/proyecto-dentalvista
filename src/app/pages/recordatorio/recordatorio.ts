@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import { RecordatorioPublico } from '../../models/tratamiento.models';
+import { RecordatorioCompleto, RecordatorioPublico } from '../../models/tratamiento.models';
 import { TratamientoService } from '../../services/tratamiento.service';
 import { AppHeader } from '../../shared/app-header/app-header';
 import { Icon } from '../../shared/icon/icon';
@@ -13,10 +13,9 @@ import { fechaLarga } from '../../shared/utils/fechas';
  * Figura 4 · Recordatorio de continuidad entre citas.
  *
  * Dos formas de abrirla:
- * - `/r/:token` → enlace que recibe el paciente. NO requiere sesión y solo muestra fecha,
- *   siguiente paso e indicaciones; "Ver mi progreso" pide código + PIN.
- * - `/recordatorio` → dentro de la app, con la sesión ya iniciada.
- * No muestra diagnósticos ni fotografías: el detalle se consulta después de autenticarse.
+ * - `/r/:token` → enlace que recibe el paciente. NO requiere sesión y SOLO muestra la fecha y la
+ *   hora de la cita; "Ver mi progreso" pide código + PIN. Ningún dato clínico.
+ * - `/recordatorio` → dentro de la app, con la sesión ya iniciada: siguiente paso e indicaciones.
  */
 @Component({
   selector: 'app-recordatorio',
@@ -32,13 +31,14 @@ export class Recordatorio {
   /** Token del enlace público; `null` cuando se abre dentro de la app. */
   protected readonly token = inject(ActivatedRoute).snapshot.paramMap.get('token');
 
+  /** Datos del enlace público: solo código (no se muestra), fecha y hora. */
   private readonly publico = signal<RecordatorioPublico | null>(null);
   protected readonly cargando = signal(this.token !== null);
   protected readonly error = signal<string | null>(null);
 
-  /** Datos a mostrar, vengan del enlace público o del paciente con sesión. */
-  protected readonly datos = computed<RecordatorioPublico | null>(() => {
-    if (this.token) return this.publico();
+  /** Datos completos, solo dentro de la app con sesión iniciada. */
+  protected readonly completo = computed<RecordatorioCompleto | null>(() => {
+    if (this.token) return null;
     const p = this.tratamiento.paciente();
     return p
       ? { codigo: p.codigo, tratamiento: p.tratamiento, proximaCita: p.proximaCita, antesDeAcudir: p.antesDeAcudir }
@@ -46,13 +46,15 @@ export class Recordatorio {
   });
 
   protected readonly fechaCita = computed(() => {
-    const c = this.datos()?.proximaCita;
+    const c = this.token ? this.publico()?.proximaCita : this.completo()?.proximaCita;
     return c ? `${fechaLarga(c.fecha)} · ${c.hora}` : 'Sin cita programada';
   });
 
   /** Desde el enlace público, "Ver mi progreso" lleva a autenticarse con código + PIN. */
   protected readonly destinoProgreso = computed(() =>
-    this.token ? { ruta: '/login', query: { codigo: this.datos()?.codigo ?? '' } } : { ruta: '/paciente', query: {} },
+    this.token
+      ? { ruta: '/login', query: { codigo: this.publico()?.codigo ?? '' } }
+      : { ruta: '/paciente', query: {} },
   );
 
   constructor() {

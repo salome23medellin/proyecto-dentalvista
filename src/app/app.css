@@ -70,3 +70,15 @@ a.activa {
   font-size: 0.88rem;
   text-align: center;
 }
+
+/* Franja de demostración: datos ficticios + versión publicada (visible en todas las pantallas). */
+.demo {
+  margin: 0;
+  padding: 4px 16px;
+  background: #fff4d6;
+  color: #6b4e00;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-align: center;
+  letter-spacing: 0.02em;
+}

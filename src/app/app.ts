@@ -4,6 +4,9 @@ import { Rol } from './models/tratamiento.models';
 import { AuthService } from './services/auth.service';
 import { TratamientoService } from './services/tratamiento.service';
 
+/** Versión publicada del PMV. Debe coincidir con `version` en package.json y con el README. */
+export const VERSION_APP = '1.0.0';
+
 const PANTALLAS: { ruta: string; texto: string; roles: Rol[] }[] = [
   { ruta: '/dentista', texto: 'Odontograma', roles: ['dentista'] },
   { ruta: '/registrar-evolucion', texto: 'Registrar evolución', roles: ['dentista'] },
@@ -20,6 +23,7 @@ const PANTALLAS: { ruta: string; texto: string; roles: Rol[] }[] = [
 export class App {
   protected readonly auth = inject(AuthService);
   protected readonly errorDatos = inject(TratamientoService).error;
+  protected readonly version = VERSION_APP;
 
   protected readonly pantallas = computed(() => {
     const rol = this.auth.usuario()?.rol;

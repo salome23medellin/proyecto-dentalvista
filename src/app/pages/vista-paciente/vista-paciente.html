@@ -108,6 +108,8 @@
         <ul class="recs">
           @for (r of tratamiento.recomendaciones(); track r) {
             <li>{{ r }}</li>
+          } @empty {
+            <li class="vacio">Sin recomendaciones registradas.</li>
           }
         </ul>
       </section>

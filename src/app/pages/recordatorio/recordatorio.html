@@ -1,7 +1,7 @@
 <app-header
   titulo="Recordatorio y continuidad entre citas"
-  [codigo]="datos()?.codigo ?? null"
-  [detalle]="datos() ? 'Tratamiento: ' + datos()!.tratamiento : null"
+  [codigo]="completo()?.codigo ?? null"
+  [detalle]="completo() ? 'Tratamiento: ' + completo()!.tratamiento : 'Recordatorio de cita'"
 />
 
 <main class="dv-page escena">
@@ -26,31 +26,40 @@
         {{ fechaCita() }}
       </p>
 
-      <div class="bloque">
-        <span class="dv-badge"><app-icon name="file-text" /></span>
-        <div>
-          <h3>Siguiente paso registrado:</h3>
-          <p>
-            @if (datos()?.proximaCita; as cita) {
-              {{ cita.descripcion }} y actualización del plan.
-            } @else {
-              Tu dentista te indicará el siguiente paso.
-            }
-          </p>
+      <!-- El detalle clínico solo se muestra con sesión iniciada, nunca en el enlace público. -->
+      @if (completo(); as datos) {
+        <div class="bloque">
+          <span class="dv-badge"><app-icon name="file-text" /></span>
+          <div>
+            <h3>Siguiente paso registrado:</h3>
+            <p>
+              @if (datos.proximaCita; as cita) {
+                {{ cita.descripcion }} y actualización del plan.
+              } @else {
+                Tu dentista te indicará el siguiente paso.
+              }
+            </p>
+          </div>
         </div>
-      </div>
 
-      <div class="bloque">
-        <span class="dv-badge"><app-icon name="check" /></span>
-        <div>
-          <h3>Antes de acudir:</h3>
-          <ul>
-            @for (item of datos()?.antesDeAcudir ?? []; track item) {
-              <li>{{ item }}</li>
-            }
-          </ul>
+        <div class="bloque">
+          <span class="dv-badge"><app-icon name="check" /></span>
+          <div>
+            <h3>Antes de acudir:</h3>
+            <ul>
+              @for (item of datos.antesDeAcudir; track item) {
+                <li>{{ item }}</li>
+              } @empty {
+                <li class="vacio">Sin indicaciones registradas.</li>
+              }
+            </ul>
+          </div>
         </div>
-      </div>
+      } @else {
+        <p class="privado">
+          Para ver el detalle de tu tratamiento inicia sesión con tu código y PIN.
+        </p>
+      }
 
       <a
         class="dv-btn dv-btn--primary"
@@ -67,8 +76,8 @@
   <p class="dv-note nota">
     <app-icon name="info" />
     <span>
-      El recordatorio evita incluir diagnósticos sensibles en la vista previa del mensaje; el
-      detalle se consulta después de autenticarse.
+      El recordatorio no incluye diagnósticos ni datos clínicos; el detalle se consulta después de
+      autenticarse.
     </span>
   </p>
 </main>

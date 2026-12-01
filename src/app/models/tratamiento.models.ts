@@ -69,9 +69,17 @@ export interface ProximaCita {
 
 /**
  * Recordatorio público (`GET /api/recordatorios/:token`), Figura 4.
- * Sin nombre, diagnósticos ni fotografías: el detalle se consulta después de autenticarse.
+ * Solo fecha y hora de la cita: sin nombre, tratamiento, piezas, diagnósticos ni fotografías.
+ * El detalle se consulta después de autenticarse con código + PIN.
  */
 export interface RecordatorioPublico {
+  /** Código del expediente: solo se usa para prellenar el inicio de sesión, no se muestra. */
+  codigo: string;
+  proximaCita: { fecha: string; hora: string } | null;
+}
+
+/** Datos del recordatorio dentro de la app (con sesión iniciada). */
+export interface RecordatorioCompleto {
   codigo: string;
   tratamiento: string;
   proximaCita: ProximaCita | null;
